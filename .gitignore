@@ -1,0 +1,7 @@
+# Keep customer records and generated bills out of public GitHub Pages content.
+config/customers.json
+data/bills/*.json
+paperbilling-backup.json
+paperbilling-billing-data.json
+__pycache__/
+*.py[cod]

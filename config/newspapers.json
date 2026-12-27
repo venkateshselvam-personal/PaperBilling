@@ -1,0 +1,35 @@
+[
+  {
+    "id": "P001",
+    "name": "தினத்தந்தி",
+    "type": "newspaper",
+    "default_price": 8,
+    "weekday_prices": {"Sunday": 10},
+    "special_prices": {"2026-12-25": 12}
+  },
+  {
+    "id": "P002",
+    "name": "தினமலர்",
+    "type": "newspaper",
+    "default_price": 7,
+    "weekday_prices": {"Sunday": 9},
+    "special_prices": {}
+  },
+  {
+    "id": "P003",
+    "name": "தினகரன்",
+    "type": "newspaper",
+    "default_price": 6,
+    "weekday_prices": {"Sunday": 8},
+    "special_prices": {}
+  },
+  {
+    "id": "P004",
+    "name": "வார இதழ்",
+    "type": "book",
+    "default_price": 20,
+    "delivery_weekdays": ["Sunday"],
+    "weekday_prices": {},
+    "special_prices": {}
+  }
+]

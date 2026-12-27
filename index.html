@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f4e79">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Newspaper Distributor Billing</title>
+  <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <p class="eyebrow">BROWSER-BASED BILLING</p>
+      <h1>Newspaper Distributor Billing</h1>
+    </div>
+    <div class="header-actions">
+      <button id="export-data" type="button">Download Backup JSON</button>
+    </div>
+  </header>
+  <div id="app-status" role="status" aria-live="polite">
+    Loading browser data...
+  </div>
+  <nav aria-label="Main navigation">
+    <button type="button" data-view="customers">Customers</button>
+    <button type="button" data-view="publications">Publications</button>
+    <button type="button" data-view="bills">Monthly Bills</button>
+  </nav>
+  <main>
+    <section id="customers-view" class="view">
+      <div class="section-toolbar">
+        <div>
+          <h2>Customers</h2>
+          <p>Customer records are stored in this browser and do not sync to other devices.</p>
+        </div>
+        <div class="toolbar-actions">
+          <input id="customer-search" type="search" placeholder="Search Customer" aria-label="Search customer">
+          <button id="new-customer" type="button">New Customer</button>
+        </div>
+      </div>
+      <form id="customer-form" class="editor-panel" hidden>
+        <input type="hidden" name="id">
+        <h3 id="customer-form-title">Add Customer</h3>
+        <label for="customer-name">Customer Name / வாடிக்கையாளர் பெயர்</label>
+        <input id="customer-name" name="name" type="text" lang="ta" autocomplete="name" maxlength="200" required>
+        <label for="customer-mobile">Mobile</label>
+        <input id="customer-mobile" name="mobile" type="text" autocomplete="tel">
+        <fieldset>
+          <legend>Subscriptions</legend>
+          <div id="customer-subscription-options" class="subscription-options"></div>
+        </fieldset>
+        <label for="customer-skips">Skipped dates (comma-separated YYYY-MM-DD)</label>
+        <input id="customer-skips" name="skip_dates" type="text" placeholder="2026-12-10, 2026-12-11">
+        <div class="form-actions">
+          <button type="submit">Save Customer</button>
+          <button id="customer-cancel" type="button">Cancel</button>
+        </div>
+      </form>
+      <div id="customer-detail" class="detail-panel" hidden></div>
+      <div id="customer-list" class="record-list"></div>
+    </section>
+
+    <section id="publications-view" class="view" hidden>
+      <div class="section-toolbar">
+        <div>
+          <h2>Publications</h2>
+          <p>Newspaper and book records are stored in this browser and do not sync to other devices.</p>
+        </div>
+        <div class="toolbar-actions">
+          <input id="publication-search" type="search" placeholder="Search Publication" aria-label="Search publication">
+          <button id="new-publication" type="button">New Publication</button>
+        </div>
+      </div>
+      <form id="publication-form" class="editor-panel" hidden>
+        <input type="hidden" name="id">
+        <h3 id="publication-form-title">Add Publication</h3>
+        <label for="publication-name">Newspaper / Book Name / பெயர்</label>
+        <input id="publication-name" name="name" type="text" lang="ta" maxlength="200" required>
+        <label for="publication-type">Type</label>
+        <select id="publication-type" name="type">
+          <option value="newspaper">Newspaper</option>
+          <option value="book">Book</option>
+        </select>
+        <label for="publication-price">Default price (INR)</label>
+        <input id="publication-price" name="default_price" type="number" min="0" step="0.01" required>
+        <label for="delivery-mode">Delivery schedule</label>
+        <select id="delivery-mode" name="delivery_mode">
+          <option value="daily">Every day</option>
+          <option value="weekdays">Selected weekdays</option>
+          <option value="none">No recurring weekdays</option>
+        </select>
+        <label for="delivery-weekdays">Delivery weekdays (comma-separated)</label>
+        <input id="delivery-weekdays" name="delivery_weekdays" type="text" placeholder="Sunday">
+        <label for="delivery-dates">Additional delivery dates (comma-separated YYYY-MM-DD)</label>
+        <input id="delivery-dates" name="delivery_dates" type="text">
+        <label for="weekday-prices">Weekday prices (JSON object)</label>
+        <textarea id="weekday-prices" name="weekday_prices" rows="3" placeholder='{"Sunday": 10}'></textarea>
+        <label for="special-prices">Date-specific prices (JSON object)</label>
+        <textarea id="special-prices" name="special_prices" rows="3" placeholder='{"2026-12-25": 12}'></textarea>
+        <div class="form-actions">
+          <button type="submit">Save Publication</button>
+          <button id="publication-cancel" type="button">Cancel</button>
+        </div>
+      </form>
+      <div id="publication-detail" class="detail-panel" hidden></div>
+      <div id="publication-list" class="record-list"></div>
+    </section>
+
+    <section id="bills-view" class="view" hidden>
+      <h2>Monthly Bills</h2>
+      <p>Calculate the selected month in this browser. No server or Python installation is required.</p>
+      <label for="bill-month">Month</label>
+      <div class="bill-controls">
+        <input id="bill-month" type="month" required>
+        <button id="generate-bill" type="button">Generate Bill</button>
+        <button id="load-bill" type="button">Load Saved Bill</button>
+        <button id="download-bill" type="button" disabled>Download Bill JSON</button>
+        <button id="print-bill" type="button" disabled>Print Bill</button>
+      </div>
+      <div id="bill-output"></div>
+    </section>
+  </main>
+  <footer>
+    <p>Customer, publication, and bill data stays in this browser. Download a private backup regularly; it is not synchronized online.</p>
+  </footer>
+  <script type="module" src="static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+:root {
+  font-family: "Noto Sans Tamil", "Latha", "Segoe UI", Arial, sans-serif;
+  color: #202124;
+  background: #f4f6f8;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+header, nav, main, footer, #app-status { padding: 1rem clamp(1rem, 4vw, 3rem); }
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: #1f4e79;
+  color: white;
+}
+header h1 { margin: 0; }
+.eyebrow { margin: 0 0 0.25rem; font-size: 0.75rem; letter-spacing: 0.08em; }
+.header-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: flex-end; }
+nav { display: flex; gap: 0.5rem; background: white; border-bottom: 1px solid #d7dce1; }
+main { max-width: 1100px; margin: 0 auto; min-height: 60vh; }
+footer { text-align: center; color: #5d6670; }
+button, input, select, textarea { font: inherit; padding: 0.6rem 0.7rem; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.55; }
+input, select, textarea { border: 1px solid #9aa4ad; border-radius: 4px; }
+input[type="checkbox"] { width: 1.1rem; height: 1.1rem; }
+code { font-family: Consolas, "Courier New", monospace; }
+#app-status { background: #e7eef5; color: #23384b; }
+.section-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.section-toolbar h2 { margin-bottom: 0.25rem; }
+.section-toolbar p { color: #5d6670; margin-top: 0; }
+.toolbar-actions, .bill-controls, .form-actions { display: flex; align-items: center; gap: 0.5rem; }
+.toolbar-actions input { min-width: 220px; }
+.editor-panel { display: grid; gap: 0.6rem; max-width: 760px; background: white; border: 1px solid #d7dce1; padding: 1rem; margin: 1rem 0; }
+.editor-panel h3 { margin: 0 0 0.4rem; }
+fieldset { border: 1px solid #b9c1c8; border-radius: 4px; }
+.subscription-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.5rem; }
+.subscription-option { display: flex; align-items: center; gap: 0.5rem; background: #f4f6f8; padding: 0.5rem; }
+.record-list { display: grid; gap: 0.5rem; }
+.view-card { background: white; border: 1px solid #d7dce1; border-radius: 4px; padding: 0.85rem; }
+.card-title { font-size: 1.05rem; }
+.card-detail { margin-top: 0.35rem; color: #4d5964; overflow-wrap: anywhere; }
+.card-actions { display: flex; gap: 0.5rem; margin-top: 0.65rem; }
+.detail-panel { background: #e7eef5; border-left: 4px solid #1f4e79; padding: 0.85rem; margin: 1rem 0; overflow-wrap: anywhere; }
+.bill-customer { margin: 1rem 0; }
+.bill-title { text-align: center; }
+.bill-table { width: 100%; border-collapse: collapse; background: white; }
+.bill-table th, .bill-table td { border: 1px solid #aeb7bf; padding: 0.55rem; text-align: left; }
+.bill-total { text-align: right; font-weight: bold; }
+.empty-state { color: #5d6670; padding: 1rem; background: white; }
+
+@media (max-width: 680px) {
+  header, .section-toolbar { align-items: stretch; flex-direction: column; }
+  nav, .header-actions, .toolbar-actions, .bill-controls { flex-wrap: wrap; }
+  .toolbar-actions input { min-width: 0; flex: 1; }
+}
+
+@media print {
+  header, nav, footer, #app-status, .section-toolbar, form, .toolbar-actions,
+  .bill-controls, #status, button { display: none !important; }
+  body, main { background: white; max-width: none; width: 100%; margin: 0; padding: 0; }
+  #bills-view { display: block !important; }
+  #bill-output { display: block !important; }
+  .bill-customer { break-inside: avoid; }
+  .bill-table { font-size: 10pt; }
+}
