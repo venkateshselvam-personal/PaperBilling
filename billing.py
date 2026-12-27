@@ -162,13 +162,15 @@ def generate_monthly_bill(customers, publications, year_month):
                 }
             )
 
-        total_paise = sum(item["amount_paise"] for item in item_totals.values())
+        delivery_charge_paise = rupees_to_paise(customer.get("delivery_charge", 0))
+        total_paise = sum(item["amount_paise"] for item in item_totals.values()) + delivery_charge_paise
         bill_customers.append(
             {
                 "customer_id": customer["id"],
                 "customer_name": customer["name"],
                 "skip_dates": sorted(skip_set),
                 "items": item_output,
+                "delivery_charge": paise_to_rupees(delivery_charge_paise),
                 "total": paise_to_rupees(total_paise),
             }
         )
@@ -214,6 +216,8 @@ def validate_configuration(customers, publications):
             raise BillingError(f"Customer {customer_id} must have a non-empty name")
         if "mobile" in customer and not isinstance(customer["mobile"], str):
             raise BillingError(f"Mobile number for customer {customer_id} must be a string")
+        if "delivery_charge" in customer:
+            rupees_to_paise(customer["delivery_charge"])
         subscriptions = customer.get("subscriptions", [])
         if not isinstance(subscriptions, list) or not all(
             isinstance(subscription, str) for subscription in subscriptions

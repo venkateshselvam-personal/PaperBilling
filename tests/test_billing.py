@@ -185,6 +185,27 @@ class BillingTests(unittest.TestCase):
         with self.assertRaisesRegex(BillingError, "Unknown publication ID"):
             generate_monthly_bill(customers, self.publications, "2024-02")
 
+    def test_customer_monthly_delivery_charge_is_included_in_total(self):
+        customers = [{
+            "id": "C001",
+            "name": "Customer",
+            "subscriptions": ["P001"],
+            "skip_dates": ["2024-02-10"],
+            "delivery_charge": "12.50",
+        }]
+
+        bill = generate_monthly_bill(customers, self.publications, "2024-02")
+        customer_bill = bill["customers"][0]
+        self.assertEqual(customer_bill["delivery_charge"], "12.50")
+        self.assertEqual(customer_bill["total"], "246.50")
+
+    def test_customer_delivery_charge_must_have_at_most_two_decimals(self):
+        self.customers[0]["delivery_charge"] = 1.001
+        self.write_config()
+        result = self.run_cli()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("at most two decimal places", result.stderr)
+
     def test_cli_rejects_unknown_subscription_from_json(self):
         self.customers[0]["subscriptions"] = ["P999"]
         self.write_config()

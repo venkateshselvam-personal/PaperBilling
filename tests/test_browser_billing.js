@@ -69,6 +69,29 @@ test("monthly billing uses exact paise and additional delivery dates", async () 
   );
 });
 
+test("monthly delivery charge is added per customer without changing older zero-charge data", async () => {
+  const { generateMonthlyBill } = await loadBilling();
+  const publications = [{
+    id: "P001",
+    name: "Paper",
+    type: "newspaper",
+    default_price: 1,
+  }];
+  const bill = generateMonthlyBill(
+    [
+      { id: "C001", name: "Charged", delivery_charge: 35.5, subscriptions: [], skip_dates: [] },
+      { id: "C002", name: "Legacy", subscriptions: [], skip_dates: [] },
+    ],
+    publications,
+    "2024-02",
+  );
+
+  assert.equal(bill.customers[0].delivery_charge, "35.50");
+  assert.equal(bill.customers[0].total, "35.50");
+  assert.equal(bill.customers[1].delivery_charge, "0.00");
+  assert.equal(bill.customers[1].total, "0.00");
+});
+
 test("monthly billing rejects invalid months and unknown subscriptions", async () => {
   const { generateMonthlyBill } = await loadBilling();
   assert.throws(

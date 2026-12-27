@@ -113,6 +113,9 @@ function validateConfiguration(customers, publications) {
     if (customer.mobile !== undefined && typeof customer.mobile !== "string") {
       throw new Error(`Mobile number for ${customer.id} must be a string.`);
     }
+    if (customer.delivery_charge !== undefined) {
+      priceToPaise(customer.delivery_charge, `Monthly delivery charge for ${customer.id}`);
+    }
     const subscriptions = customer.subscriptions === undefined ? [] : customer.subscriptions;
     const skipDates = customer.skip_dates === undefined ? [] : customer.skip_dates;
     if (!Array.isArray(subscriptions) || !subscriptions.every((id) => typeof id === "string" && id)) {
@@ -225,7 +228,11 @@ export function generateMonthlyBill(customers, publications, yearMonth) {
         rate_and_delivery: [],
       };
     });
-    const totalPaise = items.reduce(
+    const deliveryChargePaise = priceToPaise(
+      customer.delivery_charge === undefined ? 0 : customer.delivery_charge,
+      `Monthly delivery charge for ${customer.id}`,
+    );
+    const itemTotalPaise = items.reduce(
       (total, item) => total + priceToPaise(item.amount, `Amount for ${customer.id}`),
       0n,
     );
@@ -235,7 +242,8 @@ export function generateMonthlyBill(customers, publications, yearMonth) {
       customer_name: customer.name,
       skip_dates: skipDates,
       items,
-      total: formatPaise(totalPaise),
+      delivery_charge: formatPaise(deliveryChargePaise),
+      total: formatPaise(itemTotalPaise + deliveryChargePaise),
     };
   });
 

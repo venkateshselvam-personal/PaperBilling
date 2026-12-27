@@ -118,7 +118,8 @@ Names are rendered with DOM `textContent`, not HTML insertion.
 
 1. Select a month and choose **Generate Bill**.
 2. The JavaScript calculator applies skipped dates, delivery schedules, and
-   date-specific > weekday > default price precedence.
+   date-specific > weekday > default price precedence, then adds that
+   customer's fixed monthly delivery charge.
 3. The generated bill is saved in this browser and displayed for printing.
 4. Use **Download Bill JSON** to save the selected monthly snapshot.
 5. Use **Download Backup JSON** to export customers, publications, and stored
@@ -136,10 +137,16 @@ snapshots, so later edits do not change an already generated bill.
   "id": "C001",
   "name": "வெங்கடேஷ் செல்வம்",
   "mobile": "9876543210",
+  "delivery_charge": 15.00,
   "subscriptions": ["P001", "P002"],
   "skip_dates": ["2026-12-10", "2026-12-11"]
 }
 ```
+
+`delivery_charge` is an optional fixed monthly amount in rupees, configured
+separately for each customer. If omitted in older data, it defaults to zero.
+The calculator adds it once to that customer's monthly total, even if there
+are no publication deliveries in the month.
 
 ### Publication
 
@@ -184,4 +191,5 @@ python -m unittest discover -s tests -v
 
 The browser billing tests cover leap-year month lengths, skipped dates,
 delivery schedules, price precedence, exact paise totals, and invalid
-subscriptions/months.
+subscriptions/months. They also verify customer-specific monthly charges and
+the zero-charge default for older records.

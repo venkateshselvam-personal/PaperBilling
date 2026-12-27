@@ -85,6 +85,9 @@ function validateCustomers(data, publicationIds = null) {
     if ("mobile" in customer && typeof customer.mobile !== "string") {
       throw new Error(`Mobile number for ${customer.id} must be a string.`);
     }
+    if ("delivery_charge" in customer) {
+      parsePrice(customer.delivery_charge, `Monthly delivery charge for ${customer.id}`);
+    }
     const subscriptions = customer.subscriptions === undefined ? [] : customer.subscriptions;
     const skips = customer.skip_dates === undefined ? [] : customer.skip_dates;
     if (!Array.isArray(subscriptions) || !subscriptions.every((id) => typeof id === "string")) {
@@ -163,6 +166,10 @@ function validateBill(bill) {
       && typeof customer.customer_id === "string"
       && typeof customer.customer_name === "string"
       && typeof customer.total === "string"
+      && (
+        customer.delivery_charge === undefined
+        || (typeof customer.delivery_charge === "string" && /^\d+(?:\.\d{2})$/.test(customer.delivery_charge))
+      )
       && Array.isArray(customer.items)
       && Array.isArray(customer.skip_dates)
       && customer.skip_dates.every(isValidIsoDate)
@@ -289,7 +296,7 @@ function renderCustomers(query = document.querySelector("#customer-search").valu
     const card = document.createElement("article");
     card.className = "view-card";
     const subscriptions = (customer.subscriptions || []).map(publicationLabel);
-    const detailText = `Mobile: ${customer.mobile || "-"} | Subscriptions: ${subscriptions.join(", ") || "-"}`;
+    const detailText = `Mobile: ${customer.mobile || "-"} | Delivery: ₹${Number(customer.delivery_charge || 0).toFixed(2)}/month | Subscriptions: ${subscriptions.join(", ") || "-"}`;
     const actions = document.createElement("div");
     actions.className = "card-actions";
     const view = element("button", "View");
@@ -299,6 +306,7 @@ function renderCustomers(query = document.querySelector("#customer-search").valu
       panel.replaceChildren(
         element("strong", `${customer.id}: ${customer.name}`),
         element("div", `Mobile: ${customer.mobile || "-"}`),
+        element("div", `Monthly delivery charge: ₹${Number(customer.delivery_charge || 0).toFixed(2)}`),
         element("div", `Subscriptions: ${subscriptions.join(", ") || "-"}`),
         element("div", `Skipped dates: ${(customer.skip_dates || []).join(", ") || "-"}`)
       );
@@ -325,6 +333,9 @@ function openCustomerForm(customer = null) {
   document.querySelector("#customer-form-title").textContent = customer ? "Edit Customer" : "Add Customer";
   document.querySelector("#customer-name").value = customer ? customer.name : "";
   document.querySelector("#customer-mobile").value = customer ? (customer.mobile || "") : "";
+  document.querySelector("#customer-delivery-charge").value = customer
+    ? (customer.delivery_charge ?? 0)
+    : "0";
   document.querySelector("#customer-skips").value = customer ? (customer.skip_dates || []).join(", ") : "";
   renderSubscriptions(customer ? (customer.subscriptions || []) : []);
   document.querySelector("#customer-detail").hidden = true;
@@ -353,6 +364,10 @@ async function saveCustomer(event) {
       id: id || nextId(customers, "C"),
       name,
       mobile: document.querySelector("#customer-mobile").value.trim(),
+      delivery_charge: parsePrice(
+        document.querySelector("#customer-delivery-charge").value,
+        "Monthly delivery charge",
+      ),
       subscriptions,
       skip_dates: Array.from(new Set(skips)),
     };
@@ -511,6 +526,10 @@ function renderBill(bill) {
     });
     table.append(body);
     section.append(table);
+    section.append(element(
+      "p",
+      `மாதாந்திர விநியோகக் கட்டணம்: ₹${customer.delivery_charge || "0.00"}`,
+    ));
     section.append(element("p", `விநியோகம் இல்லாத நாட்கள்: ${customer.skip_dates.join(", ") || "-"}`));
     section.append(element("p", `மொத்த தொகை: ₹${customer.total}`, "bill-total"));
     output.append(section);
